@@ -26,10 +26,7 @@ export function getBuildExpirationTimestamp({
   autoDownloadUpdate,
   logger,
 }: GetBuildExpirationTimestampOptionsType): number {
-  const localBuildExpiration =
-    isNotUpdatable(version) || autoDownloadUpdate
-      ? packagedBuildExpiration
-      : packagedBuildExpiration - SIXTY_DAYS;
+  const localBuildExpiration = packagedBuildExpiration;
 
   // Log the expiration date in this selector because it invalidates only
   // if one of the arguments changes.
@@ -70,9 +67,7 @@ export function hasBuildExpired({
     return true;
   }
 
-  const safeExpirationMs = autoDownloadUpdate
-    ? NINETY_ONE_DAYS
-    : THIRTY_ONE_DAYS;
+  const safeExpirationMs = NINETY_ONE_DAYS;
 
   const buildExpirationDuration = buildExpirationTimestamp - now;
   const tooFarIntoFuture = buildExpirationDuration > safeExpirationMs;
