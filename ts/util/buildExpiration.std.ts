@@ -9,9 +9,6 @@ import { DAY } from './durations/index.std.ts';
 
 // Must stay in sync with get-expire-time.mts
 const UPDATABLE_BUILD_VALID_DURATION = 60 * DAY;
-const NO_AUTO_DOWNLOAD_VALID_DURATION = 30 * DAY;
-const NO_AUTO_DOWNLOAD_EXPIRATION_REDUCTION =
-  UPDATABLE_BUILD_VALID_DURATION - NO_AUTO_DOWNLOAD_VALID_DURATION;
 
 export type GetBuildExpirationTimestampOptionsType = Readonly<{
   version: string;
@@ -28,10 +25,7 @@ export function getBuildExpirationTimestamp({
   autoDownloadUpdate,
   logger,
 }: GetBuildExpirationTimestampOptionsType): number {
-  const localBuildExpiration =
-    isNotUpdatable(version) || autoDownloadUpdate
-      ? packagedBuildExpiration
-      : packagedBuildExpiration - NO_AUTO_DOWNLOAD_EXPIRATION_REDUCTION;
+  const localBuildExpiration = packagedBuildExpiration;
 
   // Log the expiration date in this selector because it invalidates only
   // if one of the arguments changes.
@@ -72,11 +66,7 @@ export function hasBuildExpired({
     return true;
   }
 
-  const expirationMs = autoDownloadUpdate
-    ? UPDATABLE_BUILD_VALID_DURATION
-    : NO_AUTO_DOWNLOAD_VALID_DURATION;
-
-  const safeExpirationMs = expirationMs + DAY;
+  const safeExpirationMs = UPDATABLE_BUILD_VALID_DURATION + DAY;
 
   const buildExpirationDuration = buildExpirationTimestamp - now;
   const tooFarIntoFuture = buildExpirationDuration > safeExpirationMs;
